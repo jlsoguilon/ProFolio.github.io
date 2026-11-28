@@ -64,6 +64,7 @@ footer{padding:40px 0;color:var(--mu);font-size:13px;text-align:center;position:
 #tmo.on{display:flex}
 #tmo .tmb{background:#0b0b18;border:1px solid #ffffff2a;border-radius:14px;max-width:640px;width:100%;max-height:86vh;overflow:auto;padding:22px 22px 18px;color:#e8e8f5;font:14px/1.6 Inter,system-ui,sans-serif;text-align:left}
 #tmo h3{margin:0 0 10px;font-size:22px}#tmo h4{margin:16px 0 4px;font-size:14px;color:var(--cy)}#tmo p,#tmo li{margin:0 0 6px;color:#cfd0e6}#tmo ul{padding-left:18px;margin:0}
+.obtn{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}.obtn .btn{font-size:14px;padding:6px 12px}
 /* intro */
 #intro{position:fixed;inset:0;background:#000;z-index:100;display:flex;align-items:center;justify-content:center;text-align:center;transition:opacity 1.8s}
 #intro.out{opacity:0;pointer-events:none}.lb{position:absolute;left:0;right:0;height:0;background:#000;z-index:2;transition:height 1.2s}#intro.run .lb{height:0}.lb.t{top:0}.lb.b{bottom:0}
@@ -499,7 +500,7 @@ if(e.target.closest(".btn,.chip,.opt,.poster"))snd(e.target.closest(".poster")?5
 /* music: funk groove, build-up and drop (112 BPM, D dorian) */
 let mus={};const mf=n=>440*Math.pow(2,(n-69)/12),CH=[[57,60,64],[53,57,60],[48,52,55],[55,59,62]],S16=60/112/4,BAR=S16*16,RISE_BAR=6,DROP_BAR=8;
 const PR=[{b:38,c:[62,65,69,72]},{b:43,c:[59,62,65,67]},{b:36,c:[64,67,71,72]},{b:33,c:[61,64,67,69]}];
-function setMute(v){mute=v;$("#snd").textContent=v?"🔇":"🔊";$("#isnd").textContent=v?"🔇":"🔊";if(mus.on&&mus.m)mus.m.gain.setTargetAtTime(v?0:mus.vol,AC.currentTime,.1)}
+function setMute(v){mute=v;const ic=v?"🔇":"🔊";["#snd","#isnd"].forEach(q=>{const e=$(q);if(e)e.textContent=ic});if(mus.on&&mus.m)mus.m.gain.setTargetAtTime(v?0:mus.vol,AC.currentTime,.1)}
 function startMusic(){if(!AC||mus.on)return;mus.on=true;mus.vol=.75;
 const cp=AC.createDynamicsCompressor();cp.threshold.value=-16;cp.ratio.value=6;
 const m=AC.createGain(),pad=AC.createGain(),dl=AC.createDelay(1),fb=AC.createGain(),dg=AC.createGain();
@@ -536,7 +537,9 @@ function iinit(){iw=icv.width=innerWidth;ih=icv.height=innerHeight;ip=Array.from
 function iloop(){if(!irun)return;ix.fillStyle="rgba(0,0,0,.3)";ix.fillRect(0,0,iw,ih);const cx=iw/2,cy=ih/2,mx=Math.max(iw,ih)*.75;ip.forEach(p=>{const o=p.r;p.r+=ispd*(1+p.z*3)*(p.r/220+.4);if(p.r>mx){p.r=Math.random()*40;p.a=Math.random()*6.28}ix.strokeStyle=p.z>.5?"#19f3ff":"#ff2bd6";ix.globalAlpha=.35+p.z*.65;ix.lineWidth=1+p.z*2;ix.beginPath();ix.moveTo(cx+Math.cos(p.a)*o,cy+Math.sin(p.a)*o);ix.lineTo(cx+Math.cos(p.a)*p.r,cy+Math.sin(p.a)*p.r);ix.stroke()});ix.globalAlpha=1;requestAnimationFrame(iloop)}
 function tween(to,ms){const f=ispd,t0=performance.now();(function s(){const k=Math.min((performance.now()-t0)/ms,1);ispd=f+(to-f)*k;if(k<1&&irun)requestAnimationFrame(s)})()}
 function typeIn(el,txt,ms){let i=0;const iv=setInterval(()=>{el.textContent=txt.slice(0,++i);if(i>=txt.length)clearInterval(iv)},ms/txt.length)}
+const PVQ=new URLSearchParams(location.search).get("pv");
 async function intro(){const I=$("#intro"),C=$("#card"),Q=$("#srch");
+if(PVQ){I.remove();document.body.classList.add("go");return}
 if(matchMedia("(prefers-reduced-motion:reduce)").matches){I.remove();document.body.classList.add("go");return}
 let skip=false;const wait=async ms=>{const t=Date.now();while(Date.now()-t<ms&&!skip)await sleep(40)};
 $("#skip").onclick=()=>skip=true;$("#isnd").onclick=()=>setMute(!mute);
@@ -724,7 +727,7 @@ try{const r=await x.d.doc("visits/"+x.id).get(),v=r.exists?r.data():{n:0,total:0
 async function trackPing(beacon){if(BACKEND_URL)wsend({t:"ping",sid:SID,secs},beacon).catch(()=>{});else if(dbv)try{await dbv.d.doc("visits/"+dbv.id).set({n:dbN,total:dbBase+secs,last:new Date().toISOString()})}catch(e){}}
 setInterval(()=>{if(!document.hidden)secs+=5},5000);setInterval(()=>trackPing(),20000);
 document.addEventListener("visibilitychange",()=>{if(document.hidden)trackPing(true);else document.title=ORIG});
-const ORIG=document.title;trackStart();
+const ORIG=document.title;if(!PVQ)trackStart();
 
 /* order form */
 function ghName(){return S.gh.toLowerCase().replace(/[^a-z0-9-]/g,"").slice(0,30)}
@@ -830,8 +833,11 @@ fmt("=== CERTIFICATES ===","cert",o=>[v(o.n),v(o.o),v(o.y)].filter(Boolean).join
 S.awards?"Awards: "+S.awards:"",S.testi?"Testimonials: "+S.testi:"","Links: "+(S.links||"-"),
 "=== STYLE & REQUESTS ===","Goal: "+S.goal,"Style: "+S.style,"Colors: "+(S.colors||"-"),"Likes: "+(S.refs||"-"),"Sections wanted: "+(S.want.join(", ")||"-"),"Special requests: "+(S.req||"-"),"Do NOT show: "+(S.avoid||"-"),"Notes: "+(S.notes||"-"),
 "(Anything left blank: use the best available info / placeholder text.)"].filter(Boolean).join("\n");
+const dTitle=()=>{const d=dOf();return d?(d.k=="pro"?"Premium – ":"Style – ")+d.name:""};
+const ghSlug=()=>ghName()||String(S.name||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,30);
+const pvUrl=()=>"https://"+HOST+"/?pv="+encodeURIComponent(dKey())+"&n="+encodeURIComponent(S.name||"")+"&r="+encodeURIComponent(S.role||"");
 async function submit(){if(S.busy)return;S.busy=true;$("#nx").textContent="SENDING…";
-const o={at:new Date().toISOString(),svc:"Portfolio",name:S.name,email:S.email,phone:S.phone,rush:S.rush,total:total(),promo:pcN,info:infoText(),file:S.file||"",resume:S.fileData,photo:S.photo,shot:S.shot,samples:S.wkf.map(x=>({name:x.name,data:x.data}))};
+const o={at:new Date().toISOString(),svc:"Portfolio",name:S.name,email:S.email,phone:S.phone,rush:S.rush,total:total(),promo:pcN,info:infoText(),file:S.file||"",resume:S.fileData,photo:S.photo,shot:S.shot,samples:S.wkf.map(x=>({name:x.name,data:x.data})),role:S.role,tag:S.tag,dn:dTitle(),th:dzTheme(dKey()),pv:pvUrl(),gh:ghSlug()};
 let ok=false,id="";
 if(BACKEND_URL){try{const r=await wsend({t:"order",sid:SID,vid:VID,order:o});ok=!!(r&&r.ok);id=r.id||""}catch(e){}}
 else{const x=dbv||await dbx();if(x)try{const r=await x.d.doc("orders/"+x.id).get(),old=r.exists?r.data():{},m=Object.assign({},o,{id:"ORD-"+Date.now().toString(36).toUpperCase(),shot:"",resume:"",photo:""});id=m.id;await x.d.doc("orders/"+x.id).set({list:(old.list||[]).concat([m]).slice(-20),shot:o.shot,resume:o.resume.length<60000?o.resume:""});ok=true}catch(e){}}
@@ -839,8 +845,48 @@ S.busy=false;done(ok,o,id)}
 function cpd(){try{navigator.clipboard.writeText(infoText())}catch(e){}toast("Order details copied – paste them into your email")}
 function retrySend(){const o=window._lastO;if(!o)return;const b=$("#rtb");if(b){b.disabled=true;b.textContent="SENDING…"}wsend({t:"order",sid:SID,vid:VID,order:o}).then(r=>{if(r&&r.ok)done(true,o,r.id||"");else throw 0}).catch(()=>{if(b){b.disabled=false;b.textContent="↻ TRY AGAIN"}toast("Still can’t reach the server. Please try again in a moment.")})}
 function done(ok,o,id){window._lastO=o;$("#st").innerHTML="";const mail=`mailto:${OWNER_EMAIL}?subject=${encodeURIComponent("NEW ORDER – "+o.name+(o.rush?" (RUSH 24h)":""))}&body=${encodeURIComponent("Name: "+o.name+"\nEmail: "+o.email+"\nPhone: "+o.phone+"\nTotal: "+peso(o.total)+(o.rush?" (RUSH 24h)":"")+"\nService: "+o.svc+"\nGCash receipt: attached\n\n(Paste my full order details here)")}`;
-if(ok){burst(innerWidth/2,innerHeight/2,80);boom();$("#form").innerHTML=`<div style="text-align:center"><div style="font-size:72px;text-shadow:0 0 24px var(--cy)">✅</div><h3 class="neonp" style="font-size:44px">ORDER RECEIVED! 🎉</h3>${id?`<p>Order no. <b>${esc(id)}</b></p>`:""}<p>Thank you, ${esc(o.name)}! I’ll check your GCash payment and message you at <b>${esc(o.email)}</b>${o.phone?" or "+esc(o.phone):""}.</p><p style="color:#ffd23f;font-weight:700">You just gave yourself an edge. 🎯</p><p style="color:var(--mu)">${o.rush?"⚡ Rush: your 24 hours start once payment is confirmed.":"Your portfolio will be ready in 3–5 days after payment is confirmed."}</p></div>${ghSteps()}`}
+if(ok){fireworks(4000);$("#form").innerHTML=`<div style="text-align:center"><div style="font-size:72px;text-shadow:0 0 24px var(--cy)">✅</div><h3 class="neonp" style="font-size:44px">ORDER RECEIVED! 🎉</h3>${id?`<p>Order no. <b>${esc(id)}</b></p>`:""}${BACKEND_URL?`<p>Thank you, ${esc(o.name)}! 📧 We just emailed your order confirmation and a <b>preview of your portfolio</b> to <b>${esc(o.email)}</b> (check your spam folder too). Once your GCash payment is confirmed, we’ll email you again.</p>`:`<p>Thank you, ${esc(o.name)}! I’ll check your GCash payment and message you at <b>${esc(o.email)}</b>${o.phone?" or "+esc(o.phone):""}.</p>`}<p style="color:#ffd23f;font-weight:700">You just gave yourself an edge. 🎯</p><p style="color:var(--mu)">${o.rush?"⚡ Rush: your 24 hours start once payment is confirmed.":"Your portfolio will be ready in 3–5 days after payment is confirmed."}</p></div>${ghSteps()}`}
 else $("#form").innerHTML=`<div style="text-align:center"><div style="font-size:60px">📨</div><h3 class="neonp" style="font-size:38px">ONE LAST STEP</h3>${BACKEND_URL?`<p>We couldn’t send your order automatically (check your internet connection). Tap <b>Try again</b> – your details are still saved on this page.</p><button class="btn" id="rtb" onclick="retrySend()">↻ TRY AGAIN</button><p style="color:var(--mu)">Still not working? Use the buttons below to email it instead.</p>`:`<p>Automatic sending isn’t connected on this page. Copy your order details, then email them to me.</p>`}<p style="color:var(--mu)">Please attach your GCash receipt screenshot to the email.</p><button class="btn c" onclick="cpd()">1 · COPY ORDER DETAILS</button> <a class="btn" href="${mail}">2 · EMAIL MY ORDER</a> <a class="btn c" href="${o.shot}" download="gcash-receipt.jpg">SAVE RECEIPT IMAGE</a></div>${ghSteps()}`}
+/* personalised preview link from the order email: /?pv=pro|Name&n=Their%20Name&r=Their%20Role */
+function lvStyleFull(d){const pf=$("#pf");pf.className="pf";pf.style.cssText="";pf.innerHTML=`<div class="pbar"><b>Your portfolio · ${esc(d.name)}</b><span><button class="btn c" style="font-size:15px;padding:6px 14px" onclick="closeS()">✕ CLOSE</button></span></div><div style="max-width:560px;margin:18px auto;padding:0 12px">${styleLive(d)}<div style="display:flex;gap:10px;flex-wrap:wrap;margin:12px 0"><button class="btn c" style="font-size:15px;padding:6px 14px" onclick="closeS();openS(${d.i})">👁 SEE THE FULL SAMPLE</button></div><small class="hint">This is your chosen design with your name and role. Sample sections are placeholders – your real details replace them when it is built.</small></div>`;$("#modal").classList.add("show");$("#modal").scrollTop=0;document.body.style.overflow="hidden"}
+function openMyPreview(){const m=/^(pro|style)\|(.+)$/.exec(PVQ||"");if(!m)return;const q=new URLSearchParams(location.search),i=m[1]=="pro"?PRO.findIndex(x=>x.n==m[2]):SAMPLES.findIndex(x=>tc(x.n)==m[2]);if(i<0)return;
+S.design={k:m[1],i};S.name=(q.get("n")||"").slice(0,80);S.role=(q.get("r")||"").slice(0,80);S.style=m[1]=="pro"?PRO[i].g:SAMPLES[i].sty;const d=dOf();if(d.k=="pro")lvFull();else lvStyleFull(d)}
+setTimeout(()=>{if(PVQ)openMyPreview()},350);
+/* fireworks finale: 4 seconds of rockets, bangs and crackles (shown when an order is sent) */
+let FWON=false,FWN=null;
+function fwNoise(){if(FWN||!AC)return FWN;const n=AC.sampleRate,b=AC.createBuffer(1,n,n),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;return FWN=b}
+function fwSound(out,at,rise,big){if(!AC)return;try{const T=AC.currentTime+at,nb=fwNoise();
+const w=AC.createOscillator(),wg=AC.createGain();w.type="sine";w.frequency.setValueAtTime(420+Math.random()*180,T);w.frequency.exponentialRampToValueAtTime(1900+Math.random()*500,T+rise);wg.gain.setValueAtTime(.0001,T);wg.gain.linearRampToValueAtTime(.05,T+.08);wg.gain.exponentialRampToValueAtTime(.0001,T+rise);w.connect(wg);wg.connect(out);w.start(T);w.stop(T+rise+.02);
+const E=T+rise,n1=AC.createBufferSource(),lp=AC.createBiquadFilter(),g1=AC.createGain();n1.buffer=nb;lp.type="lowpass";lp.frequency.setValueAtTime(3200,E);lp.frequency.exponentialRampToValueAtTime(220,E+.7);g1.gain.setValueAtTime(.0001,E);g1.gain.linearRampToValueAtTime(big?.9:.65,E+.008);g1.gain.exponentialRampToValueAtTime(.0001,E+.8);n1.connect(lp);lp.connect(g1);g1.connect(out);n1.start(E,Math.random()*.2);n1.stop(E+.85);
+const th=AC.createOscillator(),tg=AC.createGain();th.type="sine";th.frequency.setValueAtTime(150,E);th.frequency.exponentialRampToValueAtTime(34,E+.4);tg.gain.setValueAtTime(.0001,E);tg.gain.linearRampToValueAtTime(.75,E+.01);tg.gain.exponentialRampToValueAtTime(.0001,E+.5);th.connect(tg);tg.connect(out);th.start(E);th.stop(E+.55);
+for(let i=0;i<(LITE?5:9);i++){const t=E+.12+Math.random()*.8,c=AC.createBufferSource(),hp=AC.createBiquadFilter(),cg=AC.createGain();c.buffer=nb;hp.type="highpass";hp.frequency.value=2600+Math.random()*2500;cg.gain.setValueAtTime(.22,t);cg.gain.exponentialRampToValueAtTime(.0001,t+.03+Math.random()*.03);c.connect(hp);hp.connect(cg);cg.connect(out);c.start(t,Math.random()*.5);c.stop(t+.08)}}catch(e){}}
+function fireworks(ms=4000){if(FWON)return;FWON=true;const sec=ms/1000;
+if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}
+let out=null,duck=false;
+if(AC){try{if(AC.state=="suspended")AC.resume()}catch(e){}
+if(!mute){try{const cp=AC.createDynamicsCompressor();cp.threshold.value=-14;cp.ratio.value=8;const mg=AC.createGain();mg.gain.setValueAtTime(.9,AC.currentTime);mg.gain.setValueAtTime(.9,AC.currentTime+sec-.35);mg.gain.linearRampToValueAtTime(.0001,AC.currentTime+sec-.02);mg.connect(cp);cp.connect(AC.destination);out=mg;
+if(typeof mus!="undefined"&&mus.on&&mus.m){mus.m.gain.setTargetAtTime(mus.vol*.2,AC.currentTime,.1);duck=true}}catch(e){}}}
+const shells=[],N=LITE?8:11;for(let i=0;i<N;i++)shells.push(.1+i*(2.45/N)+Math.random()*.12);
+shells.forEach((t,i)=>{if(out)fwSound(out,t,.55,i%4==3)});
+const still=matchMedia("(prefers-reduced-motion:reduce)").matches;
+function end(){FWON=false;try{if(duck&&mus.m)mus.m.gain.setTargetAtTime(mute?0:mus.vol,AC.currentTime,.3)}catch(e){}}
+if(still){setTimeout(end,ms);return}
+const cv=document.createElement("canvas");cv.id="fwc";cv.style.cssText="position:fixed;left:0;top:0;width:100%;height:100%;z-index:160;pointer-events:none;transition:opacity .35s";document.body.appendChild(cv);
+const W=cv.width=innerWidth,H=cv.height=innerHeight,c=cv.getContext("2d"),COL=["#ff2bd6","#19f3ff","#ffd23f","#39ff88","#ff6b3d","#ffffff","#a78bfa","#ff4d6d"],sc=Math.max(.7,Math.min(1.4,W/500)),SP=[],RK=[];
+const queue=shells.map(t=>({t:t,x:W*(.15+Math.random()*.7),ty:H*(.14+Math.random()*.3),c1:COL[Math.random()*COL.length|0],c2:COL[Math.random()*COL.length|0],ring:Math.random()<.35}));
+function burstAt(x,y,q){const n=LITE?26:58,v0=(90+Math.random()*60)*sc;for(let i=0;i<n;i++){const a=q.ring?i/n*6.283:Math.random()*6.283,v=q.ring?v0*2.1:v0*(.25+Math.random()*1.5)*1.7;SP.push({x:x,y:y,px:x,py:y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:0,L:.85+Math.random()*.4,c:i%3?q.c1:q.c2})}}
+let t0=performance.now(),last=t0,fade=false;
+function frame(now){if(!cv.isConnected)return;const el=(now-t0)/1000,dt=Math.min(.05,(now-last)/1000);
+if(el>=sec){cv.remove();end();return}
+requestAnimationFrame(frame);if(LITE&&now-last<33)return;last=now;
+while(queue.length&&queue[0].t<=el){const q=queue.shift();RK.push({x:q.x+(Math.random()-.5)*40,y:H,tx:q.x,ty:q.ty,q:q,s:el,d:.55})}
+if(!fade&&el>sec-.35){fade=true;cv.style.opacity="0"}
+c.globalCompositeOperation="destination-out";c.fillStyle="rgba(0,0,0,.22)";c.fillRect(0,0,W,H);c.globalCompositeOperation="lighter";
+for(let i=RK.length-1;i>=0;i--){const r=RK[i],k=Math.min(1,(el-r.s)/r.d),x=r.x+(r.tx-r.x)*k,y=r.y+(r.ty-r.y)*(1-(1-k)*(1-k));c.fillStyle="#ffe9a8";c.beginPath();c.arc(x,y,2.2,0,6.283);c.fill();SP.push({x:x,y:y,px:x,py:y,vx:(Math.random()-.5)*20,vy:30+Math.random()*30,l:0,L:.25,c:"#ffcf70"});if(k>=1){burstAt(x,y,r.q);RK.splice(i,1)}}
+c.lineWidth=2;c.lineCap="round";
+for(let i=SP.length-1;i>=0;i--){const p=SP[i];p.l+=dt;if(p.l>=p.L){SP.splice(i,1);continue}p.px=p.x;p.py=p.y;p.vx*=Math.pow(.2,dt);p.vy=p.vy*Math.pow(.2,dt)+210*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;c.globalAlpha=1-p.l/p.L;c.strokeStyle=p.c;c.beginPath();c.moveTo(p.px,p.py);c.lineTo(p.x,p.y);c.stroke()}
+c.globalAlpha=1}
+requestAnimationFrame(frame)}
 /* owner dashboard */
 let dtok="",lastN=-1,dtimer=null;try{dtok=sessionStorage.getItem("pf_tok")||""}catch(e){}
 const fmtT=s=>{s=Math.round(s);return s>=60?Math.floor(s/60)+"m "+(s%60)+"s":s+"s"};
@@ -857,7 +903,14 @@ const LS=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){retu
 const phT=(t,o)=>t?t.toLocaleString("en-PH",Object.assign({timeZone:"Asia/Manila"},o)):"";
 function ago(t){const m=Math.round((Date.now()-t)/6e4);return m<1?"just now":m<60?m+" min ago":m<1440?Math.round(m/60)+" h ago":Math.round(m/1440)+" days ago"}
 function pInfo(t){const o={kv:{},sec:{}};let cur=null;(t||"").split(String.fromCharCode(10)).forEach(l=>{const m=l.match(/^=== (.+) ===$/);if(m){cur=m[1];o.sec[cur]=[];return}if(cur&&/^\s*•/.test(l)){o.sec[cur].push(l.replace(/^\s*•\s*/,""));return}const k=l.match(/^([A-Za-z\/& ]+?):\s*(.*)$/);if(k&&!/^\s/.test(l))o.kv[k[1].trim()]=k[2]});return o}
-function setStatus(id,v){const it=DL&&DL.list.find(r=>r.id==id);if(BACKEND_URL){wsend({t:"status",tok:dtok,id,status:v}).then(r=>{if(r&&r.error=="auth"){lockDash("Session expired – please log in again");return}if(it)it.status=v;toast("Status saved ✓");dview()}).catch(()=>toast("Could not save status"))}else{const m=LS("pf_status",{});m[id]=v;SV("pf_status",m);toast("Status saved on this device ✓");dview()}}
+const SENT={ack:"order received + preview",paid:"payment confirmed",problem:"payment problem",delivered:"finished link"};
+function oBtns(r){if(!BACKEND_URL)return "";const i=esc(r.id),sent=String(r.sent||"").split(",").filter(Boolean).map(x=>SENT[x]||x).join(" · ");
+return `<div class="obtn"><button class="btn" onclick="oAct('confirm','${i}')">✅ CONFIRM PAYMENT</button><button class="btn c" onclick="oAct('problem','${i}')">⚠️ PAYMENT PROBLEM</button><button class="btn c" onclick="oAct('deliver','${i}')">🚀 SEND FINISHED LINK</button><button class="btn c" onclick="oAct('resend','${i}')">📧 RESEND PREVIEW</button></div><div class="of" style="color:var(--mu)">📧 Emailed to customer: ${sent?esc(sent):"nothing yet"}</div>`}
+function oAct(a,id){const it=DL&&DL.list.find(r=>r.id==id);let extra="";
+if(a=="deliver"){const w=(pInfo(it&&it.info).kv["Web address"]||"").trim(),d=w&&!/\(|choose/.test(w)?"https://"+w.replace(/\/?$/,"/"):"https://";extra=prompt("Portfolio link to email to the customer (it must be live first):",d)||"";if(!extra)return}
+else if(!confirm({confirm:"Confirm this payment and email the customer?",problem:"Email the customer that there is a payment problem?",resend:"Send the order-received email with the preview again?"}[a]))return;
+wsend({t:"act",tok:dtok,id,a,extra}).then(r=>{if(r&&r.error=="auth"){lockDash("Session expired – please log in again");return}toast((r&&r.text)||"Done");dload()}).catch(()=>toast("Could not reach the server"))}
+function setStatus(id,v){const it=DL&&DL.list.find(r=>r.id==id);if(BACKEND_URL){wsend({t:"status",tok:dtok,id,status:v}).then(r=>{if(r&&r.error=="auth"){lockDash("Session expired – please log in again");return}if(it)it.status=v;toast(r&&r.note?r.note:"Status saved ✓");dload()}).catch(()=>toast("Could not save status"))}else{const m=LS("pf_status",{});m[id]=v;SV("pf_status",m);toast("Status saved on this device ✓");dview()}}
 function mockInfo(r,P){const k=P.kv,n=x=>(P.sec[x]||[]).length,tm=(k["Target job"]||"").match(/Template:\s*([^·]+)/),ln=(k["Target job"]||"").match(/length:\s*([^·]+)/),h=k["Headline"];
 return mock({svc:"Portfolio",name:r.name||"",role:k["Role"]||"(taken from their resume)",tag:h&&h!="-"?h:"",style:k["Style"],goal:k["Goal"],colors:k["Colors"]&&k["Colors"]!="-"?k["Colors"]:"",want:(k["Sections wanted"]||"").split(", ").filter(Boolean),n:{exp:n("WORK EXPERIENCE"),edu:n("EDUCATION"),cert:n("CERTIFICATES"),sem:n("SEMINARS & TRAININGS"),wk:n("WORK SAMPLES")},tpl:tm?tm[1].trim():"Modern",len:ln?ln[1].trim():"1 page",gh:((k["Web address"]||"").split("/").pop()||"").replace(/^\(.*$/,""),photo:r.photoData||"",dz:dzTheme(k["Design key"]),dzn:k["Design"]||""})}
 function sumRow(r,P,rush){const k=P.kv,n=x=>(P.sec[x]||[]).length,ok=(c,t)=>`<span class="sm ${c?"y":"n"}">${c?"✓":"✗"} ${t}</span>`,res=false;
@@ -872,7 +925,7 @@ const lnk=(h,x)=>typeof h=="string"&&h.startsWith("https://")?`<a href="${esc(h)
 const hasReq=["Special requests","Do NOT show","Notes","Colors","Likes"].some(x=>k[x]&&k[x]!="-")||want;
 const det=Object.entries(P.sec).map(([h,a])=>`<b>${esc(h)}</b><ul style="margin:4px 0 10px">${a.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`).join("");
 return `<div class="oc ${nw?"new":""}"><div class="oh"><div><b style="font-size:18px">${esc(r.id||"Order")}</b>${nw?'<span class="ob">NEW</span>':""}${rush?'<span class="ob r">⚡ RUSH</span>':""}</div><select onchange="setStatus('${esc(r.id)}',this.value)">${STAT.map(s=>`<option ${s==r.st?"selected":""}>${s}</option>`).join("")}</select></div>
-<div class="of">📅 <b>Ordered:</b> ${esc(phT(t,{weekday:"short",year:"numeric",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}))} (PH time) · <i>${t?ago(t):""}</i></div>
+${oBtns(r)}<div class="of">📅 <b>Ordered:</b> ${esc(phT(t,{weekday:"short",year:"numeric",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}))} (PH time) · <i>${t?ago(t):""}</i></div>
 ${sumRow(r,P,rush)}<div class="og"><div class="op wide"><h5>🖥 HOW IT WILL LOOK</h5>${mockInfo(r,P)}</div><div class="op"><h5>👤 CUSTOMER</h5>${f("Name:",r.name)}${f("Email:",r.email)}${f("Phone:",r.phone)}${f("Location:",k["Location / time zone"])}${f("Web address:",k["Web address"])}</div>
 <div class="op"><h5>🛒 WHAT THEY ORDERED</h5>${f("Service:",k["Service"])}${f("🎨 Design:",k["Design"])}<div class="of">${esc(dl)}</div>${f("Amount:","₱"+r.total)}${f("Promo:",k["Promo"])}${f("Role / resume:",k["Role"]||k["Resume"])}${f("Style:",[k["Goal"],k["Style"]].filter(Boolean).join(" · "))}</div>
 <div class="op hl"><h5>✍ WHAT THEY REQUESTED</h5>${hasReq?f("Special requests:",k["Special requests"])+f("Do NOT show:",k["Do NOT show"])+f("Notes:",k["Notes"])+f("Colors:",k["Colors"])+f("Likes:",k["Likes"])+(want?`<div class="of"><b>Sections wanted:</b><br>${want}</div>`:""):'<div class="of" style="color:var(--mu)">No special requests – use the best available info.</div>'}</div></div>
