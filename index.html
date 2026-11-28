@@ -261,7 +261,7 @@ input[type=password]{width:100%;padding:12px 14px;border:1.5px solid var(--bd);b
 <section id="get"><div class="w"><div class="act rv">Quick peek</div><h2 class="rv neon">SEE YOUR NAME ON THE WEB</h2><div class="note rv" style="max-width:680px;margin-bottom:14px">👀 <b>Sample only.</b> This small preview just shows how your name and link will appear. It is <b>not</b> your final design. The real designs are in the <a href="#samples" style="color:#ffeb8a">Samples section below</a> – you pick your favorite when you order.</div>
 <p class="rv" id="gp" style="color:var(--mu);max-width:680px"></p>
 <div class="rv" style="margin:20px 0"><input type="text" id="gname" placeholder="Type your name, e.g. Maria Santos" maxlength="30" autocomplete="off" oninput="gn=this.value;gup()" style="max-width:420px"><div class="chips" id="gch" style="margin-top:12px"></div></div>
-<div class="gt rv"><div><div class="bz" style="position:relative"><div style="position:absolute;top:44px;right:10px;z-index:2;background:#ffe14d;color:#111;font:700 11px Inter,sans-serif;letter-spacing:.12em;padding:4px 10px;border-radius:99px;transform:rotate(3deg)">SAMPLE ONLY</div><div class="bzh"><i></i><i></i><i></i><div class="url" id="url" data-b="1">profolio.pages.dev/yourname</div></div>
+<div class="gt rv"><div><div class="bz" style="position:relative"><div style="position:absolute;top:44px;right:10px;z-index:2;background:#ffe14d;color:#111;font:700 11px Inter,sans-serif;letter-spacing:.12em;padding:4px 10px;border-radius:99px;transform:rotate(3deg)">SAMPLE ONLY</div><div class="bzh"><i></i><i></i><i></i><div class="url" id="url" data-b="1">profolio-github-io.jsoguilon3.workers.dev/yourname</div></div>
 <div class="bzb"><div style="display:flex;gap:14px;align-items:center"><div class="mav" id="mi">YN</div><div><h3 id="mn" style="margin:0;font-size:32px">Your Name</h3><div class="tag" id="mr">VIRTUAL ASSISTANT</div></div></div>
 <p style="color:var(--mu);margin:14px 0 8px">Reliable, friendly and ready to help your business grow.</p><div id="mt"></div><div class="g3" id="ms" data-b="2"></div>
 <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:16px"><button class="btn" data-b="4" onclick="toast('This is how clients will contact you ✨')">HIRE ME</button><span class="lv" data-b="6">● Online 24/7</span><span class="lv" data-b="5">📱 Phone-ready</span></div>
@@ -295,10 +295,10 @@ try{history.scrollRestoration="manual"}catch(e){}
 const LITE=innerWidth<820||(navigator.hardwareConcurrency||8)<=4;document.documentElement.classList.toggle("lite",LITE);
 const OWNER_EMAIL="soguilonjl@gmail.com";            // fallback email for orders
 const GCASH="0966-6841070",BASE=500,RUSH_BASE=800,PROMO=0.20;   // GCash number · normal price · rush price · sale discount (0.20 = 20% off, 0 = no sale)
-const BACKEND_URL="";                            // paste your Google Apps Script web app URL here (see SETUP.md)
+const BACKEND_URL="https://script.google.com/macros/s/AKfycbzQOpd7PZDXWt95kw_MvVnqmjJc-tuW1kgAeVyFl9cAiokPk_6c6IGKFqRFwMPdI39VbA/exec";                            // paste your Google Apps Script web app URL here (see SETUP.md)
 const SALE_HOURS=12;                              // every visitor gets their own 12-hour sale, starting at their first visit
 const REVISION=80,FREE_REV=2;                     // after delivery: first 2 minor changes free, then this fee each
-const SITE_HOST="profolio.pages.dev";            // YOUR website address, no https:// . Free Cloudflare address now; when you buy your own domain change it to e.g. "profolio.ph"
+const SITE_HOST="profolio-github-io.jsoguilon3.workers.dev";            // YOUR website address, no https:// . Free Cloudflare address now; when you buy your own domain change it to e.g. "profolio.ph"
 const HOST=SITE_HOST;                              // customer pages show as HOST/their-name
 const GCASH_NAME="JO*N LE**H S.";                             // optional: the name on your GCash account (shown to customers so they trust the number)
 let DISC=0,PRICE=BASE,RUSH=RUSH_BASE,pcN=0,SALE_END=0;
